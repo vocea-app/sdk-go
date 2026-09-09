@@ -1,0 +1,10 @@
+# Binarios y artefactos de pruebas
+*.exe
+*.test
+*.out
+coverage.out
+
+# Herramientas del entorno
+.DS_Store
+.idea/
+.vscode/
