@@ -233,3 +233,44 @@ func TestSttDeleteTranscriptionPropagaElErrorDeLaAPI(t *testing.T) {
 		t.Errorf("mensaje = %v, se esperaba el cuerpo íntegro de la API", apiErr.Body["message"])
 	}
 }
+
+// Sin idioma, el parámetro no debe viajar. Un "language" presente pero vacío no
+// es lo mismo que ausente para la API, así que mientras se enviaba siempre no
+// había forma de pedir detección automática desde el SDK.
+func TestSttTranscribeOmiteElIdiomaCuandoNoSeIndica(t *testing.T) {
+	var query string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"transcript":"hola"}`))
+	}))
+	defer srv.Close()
+
+	c := New("vca_test", WithBaseURL(srv.URL))
+	if _, err := c.Stt.Transcribe(context.Background(), strings.NewReader("audio"), "a.mp3", ""); err != nil {
+		t.Fatalf("error inesperado: %v", err)
+	}
+	if query != "" {
+		t.Errorf("query = %q, no debía viajar ningún parámetro", query)
+	}
+}
+
+// Con idioma sí viaja, para que la corrección anterior no se lleve por delante
+// el caso normal.
+func TestSttTranscribeEnviaElIdiomaCuandoSeIndica(t *testing.T) {
+	var idioma string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		idioma = r.URL.Query().Get("language")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"transcript":"hola"}`))
+	}))
+	defer srv.Close()
+
+	c := New("vca_test", WithBaseURL(srv.URL))
+	if _, err := c.Stt.Transcribe(context.Background(), strings.NewReader("audio"), "a.mp3", "es-ES"); err != nil {
+		t.Fatalf("error inesperado: %v", err)
+	}
+	if idioma != "es-ES" {
+		t.Errorf("language = %q, se esperaba es-ES", idioma)
+	}
+}

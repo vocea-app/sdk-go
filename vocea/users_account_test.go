@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -298,5 +299,30 @@ func TestUsersDeleteAccountPropagaElErrorDeLaAPI(t *testing.T) {
 	}
 	if apiErr.Body["message"] != "account has pending jobs" {
 		t.Errorf("mensaje = %v, se esperaba el cuerpo íntegro de la API", apiErr.Body["message"])
+	}
+}
+
+// Un PATCH sin campos gasta un viaje para no cambiar nada. Clone ya fallaba en
+// el cliente ante una lista vacía de proveedores; esto lo deja coherente, y es
+// lo que hace también el SDK de Python.
+func TestUsersUpdateRechazaUnaPeticionVacia(t *testing.T) {
+	var huboPeticion bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		huboPeticion = true
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"u1"}`))
+	}))
+	defer srv.Close()
+
+	c := New("vca_test", WithBaseURL(srv.URL))
+	_, err := c.Users.Update(context.Background(), UpdateUserRequest{})
+	if err == nil {
+		t.Fatal("se esperaba error y no lo hubo")
+	}
+	if !strings.Contains(err.Error(), "at least one field") {
+		t.Errorf("el error no explica el motivo: %v", err)
+	}
+	if huboPeticion {
+		t.Error("no debe salir ninguna petición: el error se detecta en el cliente")
 	}
 }

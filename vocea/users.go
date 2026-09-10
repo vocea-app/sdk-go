@@ -1,6 +1,9 @@
 package vocea
 
-import "context"
+import (
+	"context"
+	"errors"
+)
 
 // UsersService handles operations on the authenticated user.
 type UsersService struct {
@@ -15,7 +18,14 @@ func (s *UsersService) Me(ctx context.Context) (*User, error) {
 
 // Update changes the profile. Only the fields you set travel, so updating the
 // name alone leaves the language untouched.
+//
+// An empty request is rejected here rather than sent: a PATCH with no fields
+// spends a round trip to change nothing. Clone already worked this way, and
+// the Python SDK does the same.
 func (s *UsersService) Update(ctx context.Context, req UpdateUserRequest) (*User, error) {
+	if req.FullName == "" && req.PreferredLanguage == "" {
+		return nil, errors.New("vocea: Update requires at least one field to change")
+	}
 	var out User
 	return &out, s.http.requestJSON(ctx, "PATCH", "/users/me", nil, req, &out)
 }
