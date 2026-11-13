@@ -15,6 +15,11 @@ type AuthService struct {
 
 // Register creates an account. The API replies with a confirmation message,
 // not with a session: the address has to be verified before logging in.
+//
+// Set req.AcceptTerms to true only when the person signing up has accepted
+// Vocea's Terms of Service and Privacy Policy; the SDK never does it for them.
+// When the API requires acceptance and it is missing, the call fails with an
+// *APIError (400/422) whose message is the server's.
 func (s *AuthService) Register(ctx context.Context, req RegisterRequest) (string, error) {
 	var out struct {
 		Message string `json:"message"`

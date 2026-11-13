@@ -238,6 +238,14 @@ type RegisterRequest struct {
 	BirthYear int `json:"birth_year"`
 	// ReferralCode is the affiliate code of whoever invited the user.
 	ReferralCode string `json:"referral_code,omitempty"`
+	// AcceptTerms records that the person signing up has read and expressly
+	// accepted Vocea's Terms of Service and Privacy Policy. Accepting is that
+	// person's act: the SDK never sets it for you, and false (the zero value)
+	// is not sent at all, so the body is identical to the one before this field
+	// existed. Leave it unset while the API does not require it; once it does,
+	// omitting it fails with an *APIError (400/422) carrying the server's
+	// message.
+	AcceptTerms bool `json:"accept_terms,omitempty"`
 }
 
 // LoginRequest is the body for POST /auth/login.
