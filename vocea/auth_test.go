@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -94,6 +96,102 @@ func TestAuthRegisterOmiteElCodigoDeReferidoVacio(t *testing.T) {
 	}
 	if cuerpo["birth_year"] != float64(1990) {
 		t.Errorf("birth_year = %v, se esperaba 1990: no lleva omitempty", cuerpo["birth_year"])
+	}
+}
+
+// El SDK se publica antes de que el backend exija accept_terms, y el backend
+// de hoy rechaza cualquier propiedad desconocida: el campo no debe viajar
+// mientras quien llama no lo pase como verdadero (ni siquiera como false).
+func TestAuthRegisterSinAcceptTermsOmiteElCampo(t *testing.T) {
+	var crudo string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		crudo = string(b)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"message":"ok"}`))
+	}))
+	defer srv.Close()
+
+	c := New("vca_test", WithBaseURL(srv.URL))
+	if _, err := c.Auth.Register(context.Background(), RegisterRequest{
+		FullName:    "Ada Lovelace",
+		Email:       "ada@example.com",
+		Password:    "secreta123",
+		BirthYear:   1990,
+		AcceptTerms: false,
+	}); err != nil {
+		t.Fatalf("error inesperado: %v", err)
+	}
+	if strings.Contains(crudo, "accept_terms") {
+		t.Errorf("el cuerpo %s no debería llevar accept_terms", crudo)
+	}
+	var cuerpo map[string]any
+	if err := json.Unmarshal([]byte(crudo), &cuerpo); err != nil {
+		t.Fatalf("el cuerpo no es JSON válido: %v", err)
+	}
+	if len(cuerpo) != 4 {
+		t.Errorf("el cuerpo tiene %d claves (%s), se esperaban las 4 de siempre", len(cuerpo), crudo)
+	}
+}
+
+// Aceptar los términos es un acto de la persona: solo viaja cuando se pasó
+// explícitamente como verdadero.
+func TestAuthRegisterConAcceptTermsLoEnviaEnTrue(t *testing.T) {
+	var cuerpo map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := json.NewDecoder(r.Body).Decode(&cuerpo); err != nil {
+			t.Errorf("el cuerpo no es JSON válido: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"message":"ok"}`))
+	}))
+	defer srv.Close()
+
+	c := New("vca_test", WithBaseURL(srv.URL))
+	if _, err := c.Auth.Register(context.Background(), RegisterRequest{
+		FullName:    "Ada Lovelace",
+		Email:       "ada@example.com",
+		Password:    "secreta123",
+		BirthYear:   1990,
+		AcceptTerms: true,
+	}); err != nil {
+		t.Fatalf("error inesperado: %v", err)
+	}
+	if cuerpo["accept_terms"] != true {
+		t.Errorf("accept_terms = %v, se esperaba true", cuerpo["accept_terms"])
+	}
+}
+
+// Cuando el backend exija accept_terms, el desarrollador ve el mensaje del
+// servidor intacto en el *APIError de siempre.
+func TestAuthRegisterSinAceptarLosTerminosDevuelveAPIErrorConElMensaje(t *testing.T) {
+	const mensaje = "Debes aceptar los Términos de Servicio y la Política de Privacidad"
+	for _, estado := range []int{http.StatusBadRequest, http.StatusUnprocessableEntity} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(estado)
+			_, _ = w.Write([]byte(`{"statusCode":` + strconv.Itoa(estado) + `,"message":["` + mensaje + `"],"error":"Bad Request"}`))
+		}))
+
+		c := New("", WithBaseURL(srv.URL))
+		_, err := c.Auth.Register(context.Background(), RegisterRequest{
+			FullName:  "Ada Lovelace",
+			Email:     "ada@example.com",
+			Password:  "secreta123",
+			BirthYear: 1990,
+		})
+		srv.Close()
+
+		var apiErr *APIError
+		if !errors.As(err, &apiErr) {
+			t.Fatalf("[%d] error = %T, se esperaba *APIError", estado, err)
+		}
+		if apiErr.StatusCode != estado {
+			t.Errorf("StatusCode = %d, se esperaba %d", apiErr.StatusCode, estado)
+		}
+		if !strings.Contains(err.Error(), mensaje) {
+			t.Errorf("[%d] error = %q, debería contener el mensaje del servidor", estado, err.Error())
+		}
 	}
 }
 
