@@ -87,6 +87,40 @@ fmt.Println(key.APIKey)
 same whether or not the address exists — telling them apart would let anyone
 check which emails are registered.
 
+### Registering an account and accepting the terms
+
+```go
+msg, err := vocea.New("").Auth.Register(ctx, vocea.RegisterRequest{
+    FullName:    "Ada Lovelace",
+    Email:       "ada@example.com",
+    Password:    "a-strong-password",
+    BirthYear:   1990,
+    AcceptTerms: true, // only after the person has accepted the terms
+})
+if err != nil {
+    var apiErr *vocea.APIError
+    if errors.As(err, &apiErr) {
+        // Without acceptance the API answers 400/422 and the server's message
+        // reaches you untouched: "Debes aceptar los Términos de Servicio y la
+        // Política de Privacidad".
+        fmt.Println(apiErr.StatusCode, apiErr)
+    }
+    panic(err)
+}
+fmt.Println(msg)
+```
+
+`AcceptTerms: true` means the person signing up has read and expressly accepted
+Vocea's Terms of Service and Privacy Policy. Accepting is that person's act, so
+the SDK never does it for them: the field is `false` unless you set it, and
+`false` is not sent at all (the request body is exactly what it was before
+v0.5.0). Show your users the terms and collect their consent before setting it.
+
+Until the Vocea API starts requiring it, the field is optional. Once it does,
+calling `Register` without it fails with a `*vocea.APIError` (status 400 or 422)
+carrying the message above; the fix is to ask for acceptance in your sign-up
+flow and set `AcceptTerms: true`.
+
 ## Advanced generation parameters
 
 Each quality tier takes its own parameters, and sending one from another tier
@@ -304,3 +338,12 @@ there is one (a list of validation errors is joined with commas), otherwise the
 ```
 vocea: API error 402: INSUFFICIENT_BALANCE
 ```
+
+## New in v0.5.0
+
+- `RegisterRequest.AcceptTerms`: new optional field (`json:"accept_terms,omitempty"`).
+  Set it to `true` only when the person signing up has accepted Vocea's Terms of
+  Service and Privacy Policy; the SDK never accepts on their behalf. When it is
+  `false` the request body is identical to v0.4.x, so this version keeps working
+  against an API that does not know the field yet. See
+  [Registering an account and accepting the terms](#registering-an-account-and-accepting-the-terms).
