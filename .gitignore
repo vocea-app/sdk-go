@@ -8,3 +8,7 @@ coverage.out
 .DS_Store
 .idea/
 .vscode/
+
+# Claves y entornos locales (nunca en el repo)
+.env
+.env.*
