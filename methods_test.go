@@ -148,9 +148,9 @@ func TestSpeechMethods(t *testing.T) {
 	s := speechBase
 	runMethodCases(t, []methodCase{
 		{name: "audios.generate", do: func(c *Client) error {
-			return ign(c.Speech.Audios.Generate(bg(), SpeechGenerateAudioRequest{Text: "Hola", LanguageCode: "es-ES", VoiceID: "v1", TTSModelID: "m1", Speed: 1.2, AdvancedParams: StandardParams(70)}))
+			return ign(c.Speech.Audios.Generate(bg(), SpeechGenerateAudioRequest{Text: "Hola", LanguageCode: "es", VoiceID: "v1", TTSModelID: "m1", Speed: 1.2, AdvancedParams: StandardParams(70)}))
 		}, method: "POST", path: s + "/audios/generate", status: 201,
-			body: `{"text":"Hola","language_code":"es-ES","voice_id":"v1","tts_model_id":"m1","speed":1.2,"advanced_params":{"expressiveness":70}}`, resp: `{"id":"a1"}`},
+			body: `{"text":"Hola","language_code":"es","voice_id":"v1","tts_model_id":"m1","speed":1.2,"advanced_params":{"expressiveness":70}}`, resp: `{"id":"a1"}`},
 		{name: "audios.generate mínimo con provider_voice_id", do: func(c *Client) error {
 			return ign(c.Speech.Audios.Generate(bg(), SpeechGenerateAudioRequest{Text: "Hola", LanguageCode: "es", ProviderVoiceID: "pv1"}))
 		}, method: "POST", path: s + "/audios/generate", status: 201, body: `{"text":"Hola","language_code":"es","provider_voice_id":"pv1"}`, resp: `{}`},
@@ -207,7 +207,7 @@ func TestSpeechMethods(t *testing.T) {
 
 func TestSpeechDecoding(t *testing.T) {
 	f := newFake(t)
-	f.reply("POST "+speechBase+"/audios/generate", 201, `{"id":"a1","voiceId":null,"providerVoiceId":"pv1","ttsModelId":"m1","textContent":"Hola","characterCount":4,"languageCode":"es-ES","durationSeconds":1.25,"generationTimeMs":820,"speakingRate":1,"temperature":null,"emotion":null,"audioUrl":"https://s/audios/a1/play.mp3","createdAt":"2026-12-21T12:00:00.000Z","balanceConsumed":0.00012,"balanceAfter":9.5,"campoNuevo":{"x":1}}`)
+	f.reply("POST "+speechBase+"/audios/generate", 201, `{"id":"a1","voiceId":null,"providerVoiceId":"pv1","ttsModelId":"m1","textContent":"Hola","characterCount":4,"languageCode":"es","durationSeconds":1.25,"generationTimeMs":820,"speakingRate":1,"temperature":null,"emotion":null,"audioUrl":"https://s/audios/a1/play.mp3","createdAt":"2026-12-21T12:00:00.000Z","balanceConsumed":0.00012,"balanceAfter":9.5,"campoNuevo":{"x":1}}`)
 	f.reply("GET "+speechBase+"/audios/a2", 200, `{"id":"a2","ttsModelId":"m1","audioUrl":"u"}`)
 	f.reply("POST "+speechBase+"/stt/transcribe", 201, `{"transcript":"hola","characterCount":4,"balanceConsumed":0.001,"durationMs":null}`)
 	f.reply("GET "+speechBase+"/voices/v1", 200, `{"id":"v1","name":"Ana","status":"active","failureReason":null,"cloneAudioDuration":12.5,"languageCode":"es","countryId":"c1","regionId":null,"ageRange":"adult","gender":"female","country":{"id":"c1","name":"Colombia","code":"CO"},"region":null,"isPublicRequest":false,"isPublic":false,"publicRejectReason":null,"timesUsed":3,"balanceEarnedTotal":0.5,"hasSamplePreview":true,"lastUsedAt":null,"createdAt":"a","updatedAt":"b","deletedAt":null,"providers":[{"provider_id":"p1","name":"inworld","is_enabled":true,"is_cloned":true,"last_used_at":null,"has_sample_preview":true}],"isFavorited":true,"favoritesCount":2,"warnings":[{"provider":"minimax","text":"aviso"}]}`)

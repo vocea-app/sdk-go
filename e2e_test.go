@@ -218,7 +218,7 @@ func TestE2ERealErrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = lc.Speech.Audios.Generate(ctx, vocea.SpeechGenerateAudioRequest{Text: "Hola.", LanguageCode: "es-ES", ProviderVoiceID: "x"})
+		_, err = lc.Speech.Audios.Generate(ctx, vocea.SpeechGenerateAudioRequest{Text: "Hola.", LanguageCode: "es", ProviderVoiceID: "x"})
 		var ae *vocea.APIError
 		if !errors.As(err, &ae) || !errors.Is(err, vocea.ErrInsufficientScope) || ae.RequiredScope() != vocea.ScopeSpeechGenerate {
 			t.Errorf("generate con clave limitada: %v", err)
@@ -273,7 +273,7 @@ func TestE2ESpeechGenerateAndTranscribe(t *testing.T) {
 		t.Fatal("no hay una voz de Inworld en el catálogo")
 	}
 
-	a, err := c.Speech.Audios.Generate(ctx, vocea.SpeechGenerateAudioRequest{Text: "Hola.", LanguageCode: "es-ES", ProviderVoiceID: voiceID})
+	a, err := c.Speech.Audios.Generate(ctx, vocea.SpeechGenerateAudioRequest{Text: "Hola.", LanguageCode: "es", ProviderVoiceID: voiceID})
 	if err != nil {
 		t.Fatal(err)
 	}

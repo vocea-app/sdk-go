@@ -17,7 +17,7 @@ const (
 )
 
 func genReq() SpeechGenerateAudioRequest {
-	return SpeechGenerateAudioRequest{Text: "hola", LanguageCode: "es-ES", VoiceID: "v1"}
+	return SpeechGenerateAudioRequest{Text: "hola", LanguageCode: "es", VoiceID: "v1"}
 }
 
 func TestRetryGet503ThenOK(t *testing.T) {

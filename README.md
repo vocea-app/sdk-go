@@ -53,7 +53,7 @@ func main() {
 
 	audio, err := c.Speech.Audios.Generate(ctx, vocea.SpeechGenerateAudioRequest{
 		Text:            "Hola, mundo.",
-		LanguageCode:    "es-ES",
+		LanguageCode:    "es",
 		ProviderVoiceID: "…", // de c.Speech.Voices.Explore
 	})
 	if err != nil {
