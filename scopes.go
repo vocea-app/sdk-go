@@ -12,6 +12,5 @@ const (
 	ScopeSpeechVoicesWrite    = "speech:voices.write"
 	ScopeCallsRead            = "calls:read"
 	ScopeCallsWrite           = "calls:write"
-	ScopeCallsRecordingsRead  = "calls:recordings.read"
 	ScopeCallsTranscriptsRead = "calls:transcripts.read"
 )

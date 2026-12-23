@@ -380,14 +380,6 @@ type CallsCallCreated struct {
 	Replayed       bool   `json:"-"`
 }
 
-// CallsRecordingLink es el enlace firmado a la grabación (10 minutos por
-// omisión). No es el audio y el SDK no lo guarda.
-type CallsRecordingLink struct {
-	URL       string          `json:"url"`
-	ExpiresAt string          `json:"expires_at"`
-	Raw       json.RawMessage `json:"-"`
-}
-
 // CallsCampaign es una campaña. Los días de la ventana son 0 a 6 con 0 =
 // domingo. Progress y el estado del horario solo vienen en Get.
 type CallsCampaign struct {

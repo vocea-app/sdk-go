@@ -138,7 +138,7 @@ func TestRequestHeaders(t *testing.T) {
 	if len(rs) != 2 {
 		t.Fatalf("peticiones = %d", len(rs))
 	}
-	ua := regexp.MustCompile(`^vocea-sdk-go/1\.0\.0 go/go[0-9.]+ mi-app/1\.2\.3$`)
+	ua := regexp.MustCompile(`^vocea-sdk-go/1\.1\.0 go/go[0-9.]+ mi-app/1\.2\.3$`)
 	for _, r := range rs {
 		if got := r.Header.Get("Authorization"); got != "Bearer "+testKey {
 			t.Errorf("Authorization = %q", got)
@@ -187,7 +187,7 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestVersionConstant(t *testing.T) {
-	if Version != "1.0.0" {
+	if Version != "1.1.0" {
 		t.Fatalf("Version = %q", Version)
 	}
 }

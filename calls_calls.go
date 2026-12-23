@@ -86,23 +86,3 @@ func (s *CallsCallsService) Cancel(ctx context.Context, ws, id string, opts ...R
 	}
 	return &out, nil
 }
-
-// CallsCallsGetRecordingParams: Download pide el enlace de descarga
-// (?download=1).
-type CallsCallsGetRecordingParams struct {
-	Download bool
-}
-
-// GetRecording devuelve un enlace firmado a la grabación (calls:recordings.read;
-// 10 minutos por omisión), no el audio. El SDK no lo guarda.
-func (s *CallsCallsService) GetRecording(ctx context.Context, ws, id string, p CallsCallsGetRecordingParams, opts ...RequestOption) (*CallsRecordingLink, error) {
-	q := url.Values{}
-	if p.Download {
-		q.Set("download", "1")
-	}
-	var out CallsRecordingLink
-	if err := s.c.callJSON(ctx, callsProduct, http.MethodGet, pathf("/workspaces/%s/calls/%s/recording", ws, id), q, nil, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}

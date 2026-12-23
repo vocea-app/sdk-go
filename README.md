@@ -126,7 +126,6 @@ Una clave solo llega a las rutas que hoy aceptan clave; el resto de la cuenta (c
 | `calls:read` | `ScopeCallsRead` | `Calls.Templates/Countries/Workspaces/Agents/Voices` (lectura), `Metrics.Get`, `CallerIDs.Get`, `Schedule.Get`, `Calls.List/ListAll/Get`, `Campaigns.List/Get/Progress`, `Orders.List/Get`, `Imports.List/Get`, `Callbacks.List/Get/PendingBySchedule` |
 | `calls:write` | `ScopeCallsWrite` | `Calls.Agents.Create/Replace/Delete`, `Calls.Calls.Create/Cancel`, `Campaigns.Create/Update/Delete/Start/Pause/Resume/Cancel`, `Orders.Create`, `Imports.Create`, `Callbacks.Create/Reschedule/Cancel` |
 | `calls:transcripts.read` | `ScopeCallsTranscriptsRead` | `Calls.Notes.*`; además, con `Calls.Calls.Get`, `Orders.Get` y `Callbacks.*` trae el texto de la conversación y los datos del comprador |
-| `calls:recordings.read` | `ScopeCallsRecordingsRead` | `Calls.Calls.GetRecording` |
 
 Lo que escribe en Calls actúa como **operador** del espacio y la respuesta pasa por una lista blanca de campos: lo que no está en el modelo no llega a una clave.
 
@@ -136,7 +135,7 @@ Lo que escribe en Calls actúa como **operador** del espacio y la respuesta pasa
 - `Calls.Campaigns.Start` y `Resume` empiezan a llamar y gastan saldo.
 - `Calls.Orders.Create` e `Imports.Create` exigen la declaración de datos con la versión vigente de `Calls.DataDeclaration`; el SDK tampoco la acepta por usted (`CallsDataDeclarationAcceptance{Accepted: true, Version: …}`).
 - `Account.Billing.CreateCheckout` no cobra: devuelve la URL de pago que abre una persona.
-- `Calls.Calls.GetRecording` devuelve un enlace firmado, no el audio. Pide el ámbito `calls:recordings.read`.
+- Las grabaciones solo se escuchan desde la web: una clave de API no da acceso a ellas.
 
 ## Errores
 
@@ -255,6 +254,17 @@ Comprueba `X-Vocea-Timestamp` (tolerancia de 300 s, `vocea.WithWebhookTolerance`
 ## Modelos
 
 Los tipos llevan el nombre del producto (`SpeechVoice`, `CallsAgent`, `AccountWallet`) y los campos de Go son PascalCase con la etiqueta `json` exacta del cable. Los campos que pueden venir `null` son punteros; los importes que el cable manda como cadena (`AccountWallet.AvailableUSD`, `CallsCall.Charge`) siguen siendo cadenas, y los instantes son cadenas RFC 3339 tal cual. Todo modelo devuelto lleva `Raw json.RawMessage` con el JSON completo, para los campos que el SDK no tipa. Un campo desconocido nunca rompe la decodificación.
+
+## Cambios
+
+### 1.1.0
+
+- **Se retira `Calls.Calls.GetRecording`**, con su tipo de respuesta y la constante de ámbito `ScopeCallsRecordingsRead`. Las grabaciones de llamadas
+  solo se escuchan desde la web: las claves de API ya no dan acceso a ellas.
+- Con una versión 1.0.0, esa llamada responde ahora `403` (`api_key_not_allowed`).
+- Las claves que tenían ese permiso siguen funcionando con los demás.
+- Los datos sobre la grabación que devuelven las llamadas y los espacios de trabajo, y el aviso
+  `call.recording_ready`, no cambian.
 
 ## Migración de 0.x a 1.0
 

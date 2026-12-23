@@ -44,12 +44,6 @@ func TestCallsMethods(t *testing.T) {
 		}, method: "POST", path: w + "/calls", status: 201,
 			body: `{"agent_id":"a1","to":"+573001112233","authorized":true,"variables":{"nombre":"Ana"},"schedule":{"local_date":"2026-12-22","local_time":"10:30"}}`, resp: `{"id":"c1"}`},
 		{name: "calls.cancel", do: func(c *Client) error { return ign(c.Calls.Calls.Cancel(bg(), "ws1", "c1")) }, method: "POST", path: w + "/calls/c1/cancel", resp: `{"id":"c1"}`},
-		{name: "calls.getRecording", do: func(c *Client) error {
-			return ign(c.Calls.Calls.GetRecording(bg(), "ws1", "c1", CallsCallsGetRecordingParams{Download: true}))
-		}, method: "GET", path: w + "/calls/c1/recording", query: "download=1", resp: `{"url":"https://r","expires_at":"x"}`},
-		{name: "calls.getRecording sin download", do: func(c *Client) error {
-			return ign(c.Calls.Calls.GetRecording(bg(), "ws1", "c1", CallsCallsGetRecordingParams{}))
-		}, method: "GET", path: w + "/calls/c1/recording", resp: `{"url":"https://r","expires_at":"x"}`},
 		{name: "campaigns.list", do: func(c *Client) error {
 			return ign(c.Calls.Campaigns.List(bg(), "ws1", CallsCampaignsListParams{Status: "running", Cursor: "cur", Limit: 10}))
 		}, method: "GET", path: w + "/campaigns", query: "status=running&cursor=cur&limit=10", resp: `{"campaigns":[]}`},
@@ -207,10 +201,10 @@ func TestCallsDecodingCallDetailAndLists(t *testing.T) {
 
 func TestCallsErrorsAreTyped(t *testing.T) {
 	f := newFake(t)
-	f.reply("GET "+callsBase+"/workspaces/ws1/calls/c1/recording", 403, `{"error":{"code":"forbidden","message":"forbidden"}}`)
+	f.reply("GET "+callsBase+"/workspaces/ws1/calls/c1", 403, `{"error":{"code":"forbidden","message":"forbidden"}}`)
 	f.reply("GET "+callsBase+"/workspaces/ws1/notes", 403, `{"error":{"code":"insufficient_scope","message":"falta","details":{"scope":"calls:transcripts.read"}}}`)
 	c := newTestClient(t, f)
-	_, err := c.Calls.Calls.GetRecording(bg(), "ws1", "c1", CallsCallsGetRecordingParams{})
+	_, err := c.Calls.Calls.Get(bg(), "ws1", "c1")
 	if !errors.Is(err, ErrPermissionDenied) || errors.Is(err, ErrInsufficientScope) {
 		t.Fatalf("err = %v", err)
 	}

@@ -9,7 +9,7 @@ package vocea_test
 // Variables (las claves viven en un .env local ignorado por git; sin
 // VOCEA_API_KEY la suite entera se salta):
 //
-//	VOCEA_API_KEY            clave con los 10 ámbitos, creada por un owner
+//	VOCEA_API_KEY            clave con los 9 ámbitos, creada por un owner
 //	VOCEA_ACCOUNT_URL        opcional: por omisión, https://account.vocea.app
 //	VOCEA_E2E_LIMITED_KEY    opcional: clave solo con speech:read
 //	VOCEA_E2E_WORKSPACE_ID   opcional: espacio de trabajo de Calls de esa organización
@@ -432,31 +432,4 @@ func TestE2ECheckout(t *testing.T) {
 	if !strings.HasPrefix(co.CheckoutURL, "https://") {
 		t.Errorf("checkout_url = %q", co.CheckoutURL)
 	}
-}
-
-func TestE2ERecordingLink(t *testing.T) {
-	c := e2eClient(t)
-	ws := os.Getenv("VOCEA_E2E_WORKSPACE_ID")
-	if ws == "" {
-		t.Skip("sin VOCEA_E2E_WORKSPACE_ID")
-	}
-	ctx := e2eCtx(t)
-	pg, err := c.Calls.Calls.List(ctx, ws, vocea.CallsCallsListParams{Limit: 100})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, call := range pg.Calls {
-		if !call.HasRecording {
-			continue
-		}
-		link, err := c.Calls.Calls.GetRecording(ctx, ws, call.ID, vocea.CallsCallsGetRecordingParams{})
-		if err != nil {
-			t.Fatalf("GetRecording: %v", err)
-		}
-		if !strings.HasPrefix(link.URL, "https://") || link.ExpiresAt == "" {
-			t.Error("enlace incompleto")
-		}
-		return
-	}
-	t.Skip("ninguna llamada con grabación")
 }
