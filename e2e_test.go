@@ -2,15 +2,15 @@
 
 package vocea_test
 
-// Suite contra QA: solo a demanda, nunca en CI, y jamás contra producción.
+// Suite contra la API real, con una organización de prueba: solo a demanda, nunca en CI.
 //
 //	go test -tags e2e ./...
 //
 // Variables (las claves viven en un .env local ignorado por git; sin
 // VOCEA_API_KEY la suite entera se salta):
 //
-//	VOCEA_API_KEY            clave de QA con los 10 ámbitos, creada por un owner
-//	VOCEA_ACCOUNT_URL        https://qa-account.vocea.app
+//	VOCEA_API_KEY            clave con los 10 ámbitos, creada por un owner
+//	VOCEA_ACCOUNT_URL        opcional: por omisión, https://account.vocea.app
 //	VOCEA_E2E_LIMITED_KEY    opcional: clave solo con speech:read
 //	VOCEA_E2E_WORKSPACE_ID   opcional: espacio de trabajo de Calls de esa organización
 //	VOCEA_E2E_SPEND          opcional: habilita lo que gasta saldo (mínimo)
@@ -75,8 +75,8 @@ func TestE2EDiscovery(t *testing.T) {
 			t.Errorf("el descubrimiento no trae %q", code)
 			continue
 		}
-		if !strings.HasPrefix(base, "https://qa-") || !strings.HasSuffix(base, "/api/v1") {
-			t.Errorf("%s: base inesperada %q (esta suite es para QA)", code, base)
+		if !strings.HasPrefix(base, "https://") || !strings.HasSuffix(base, "/api/v1") {
+			t.Errorf("%s: base inesperada %q", code, base)
 		}
 	}
 }
@@ -450,17 +450,13 @@ func TestE2ERecordingLink(t *testing.T) {
 			continue
 		}
 		link, err := c.Calls.Calls.GetRecording(ctx, ws, call.ID, vocea.CallsCallsGetRecordingParams{})
-		switch {
-		case err == nil:
-			if link.URL == "" || link.ExpiresAt == "" {
-				t.Errorf("enlace incompleto: %+v", link)
-			}
-		case errors.Is(err, vocea.ErrPermissionDenied):
-			t.Logf("hoy se espera 403 forbidden (pendiente en Calls): %v", err)
-		default:
-			t.Errorf("GetRecording: %v", err)
+		if err != nil {
+			t.Fatalf("GetRecording: %v", err)
+		}
+		if !strings.HasPrefix(link.URL, "https://") || link.ExpiresAt == "" {
+			t.Error("enlace incompleto")
 		}
 		return
 	}
-	t.Log("ninguna llamada con grabación")
+	t.Skip("ninguna llamada con grabación")
 }

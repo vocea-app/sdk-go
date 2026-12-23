@@ -95,11 +95,6 @@ type CallsCallsGetRecordingParams struct {
 
 // GetRecording devuelve un enlace firmado a la grabación (calls:recordings.read;
 // 10 minutos por omisión), no el audio. El SDK no lo guarda.
-//
-// Pendiente en la API: hoy una clave recibe 403 forbidden en esta ruta aunque
-// tenga el ámbito, porque entra al espacio como operador y el servicio de
-// grabaciones solo acepta al dueño. El método queda listo para cuando se
-// arregle del lado del servidor.
 func (s *CallsCallsService) GetRecording(ctx context.Context, ws, id string, p CallsCallsGetRecordingParams, opts ...RequestOption) (*CallsRecordingLink, error) {
 	q := url.Values{}
 	if p.Download {

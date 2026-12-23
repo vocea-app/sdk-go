@@ -70,7 +70,7 @@ La clave se crea en la web de la cuenta (Organización > Claves de API), con los
 ```go
 c, err := vocea.New(
 	vocea.WithAPIKey(os.Getenv("VOCEA_API_KEY")),         // si no se pasa, se lee VOCEA_API_KEY
-	vocea.WithAccountURL("https://qa-account.vocea.app"), // si no: VOCEA_ACCOUNT_URL o https://account.vocea.app
+	vocea.WithAccountURL("https://account.vocea.app"), // si no: VOCEA_ACCOUNT_URL o este mismo
 	vocea.WithTimeout(120*time.Second),                   // por petición, de extremo a extremo (por omisión 120 s)
 	vocea.WithMaxRetries(2),                              // por omisión 2 (hasta 3 intentos); 0 los desactiva
 	vocea.WithAppInfo("mi-app/1.2.3"),                    // se añade al User-Agent
@@ -136,7 +136,7 @@ Lo que escribe en Calls actúa como **operador** del espacio y la respuesta pasa
 - `Calls.Campaigns.Start` y `Resume` empiezan a llamar y gastan saldo.
 - `Calls.Orders.Create` e `Imports.Create` exigen la declaración de datos con la versión vigente de `Calls.DataDeclaration`; el SDK tampoco la acepta por usted (`CallsDataDeclarationAcceptance{Accepted: true, Version: …}`).
 - `Account.Billing.CreateCheckout` no cobra: devuelve la URL de pago que abre una persona.
-- `Calls.Calls.GetRecording` devuelve un enlace firmado, no el audio. **Pendiente en la API**: hoy una clave recibe `403 forbidden` en esa ruta aunque tenga el ámbito (la clave entra al espacio como operador y el servicio de grabaciones solo acepta al dueño). El método está listo para cuando se arregle.
+- `Calls.Calls.GetRecording` devuelve un enlace firmado, no el audio. Pide el ámbito `calls:recordings.read`.
 
 ## Errores
 
@@ -287,7 +287,7 @@ Desde la cuenta global (VOC-44/49) la identidad, el saldo y los pagos son de la 
 go vet ./... && go test -race ./...
 ```
 
-Las pruebas unitarias usan `httptest.Server` y no hacen red. La suite e2e (`go test -tags e2e ./...`) es **solo a demanda**, nunca en CI, y está pensada para QA: se salta entera sin `VOCEA_API_KEY`. Las variables que lee están documentadas al principio de `e2e_test.go`; las claves viven en un `.env` local ignorado por git.
+Las pruebas unitarias usan `httptest.Server` y no hacen red. La suite e2e (`go test -tags e2e ./...`) es **solo a demanda**, nunca en CI, y va contra la API real con una organización de prueba: se salta entera sin `VOCEA_API_KEY`. Las variables que lee están documentadas al principio de `e2e_test.go`; las claves viven en un `.env` local ignorado por git.
 
 ## Licencia
 
